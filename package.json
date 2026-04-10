@@ -4,9 +4,10 @@
   "description": "Cypress automation framework for financial services demo app",
   "main": "index.js",
   "scripts": {
-    "test": "npx cypress run",
+    "test:ui": "npx cypress run --spec 'cypress/e2e/login.cy.js,cypress/e2e/dashboard.cy.js' --headed --browser chrome",
+    "test:api": "npx cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter mochawesome",
     "test:open": "npx cypress open",
-    "test:report": "npx cypress run --reporter mochawesome"
+    "test:report": "npx cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter mochawesome"
   },
   "keywords": ["cypress", "automation", "qa", "testing", "financial-services"],
   "author": "Md Kamruzzaman",

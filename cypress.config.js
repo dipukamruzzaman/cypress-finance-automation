@@ -2,7 +2,6 @@ const { defineConfig } = require("cypress");
 
 module.exports = defineConfig({
   e2e: {
-    baseUrl: "https://demo.applitools.com",
     viewportWidth: 1280,
     viewportHeight: 720,
     screenshotsFolder: "cypress/screenshots",
@@ -16,6 +15,10 @@ module.exports = defineConfig({
       html: true,
       json: true,
       timestamp: "mmddyyyy_HHMMss"
+    },
+    env: {
+      uiBaseUrl: "https://demo.applitools.com",
+      apiBaseUrl: "https://jsonplaceholder.typicode.com"
     }
   },
 });
