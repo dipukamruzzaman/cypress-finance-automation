@@ -1,0 +1,21 @@
+{
+  "name": "cypressautomation",
+  "version": "1.0.0",
+  "description": "Cypress automation framework for financial services demo app",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx cypress run",
+    "test:open": "npx cypress open",
+    "test:report": "npx cypress run --reporter mochawesome"
+  },
+  "keywords": ["cypress", "automation", "qa", "testing", "financial-services"],
+  "author": "Md Kamruzzaman",
+  "license": "ISC",
+  "devDependencies": {
+    "cypress": "^15.13.1",
+    "mochawesome": "^7.1.3",
+    "mochawesome-merge": "^4.3.0",
+    "mochawesome-report-generator": "^6.2.0"
+  },
+  "type": "commonjs"
+}
