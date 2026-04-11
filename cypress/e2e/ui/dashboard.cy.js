@@ -1,8 +1,8 @@
 // cypress/e2e/dashboard.cy.js
 // Test Suite: Dashboard - Applitools Banking Demo
 
-import LoginPage from "../pages/LoginPage";
-import DashboardPage from "../pages/DashboardPage";
+import LoginPage from "../../pages/LoginPage";
+import DashboardPage from "../../pages/DashboardPage";
 
 describe("Dashboard Tests", () => {
 

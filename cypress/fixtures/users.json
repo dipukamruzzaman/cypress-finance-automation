@@ -1,0 +1,12 @@
+{
+  "validUser": {
+    "username": "admin",
+    "password": "admin",
+    "description": "Standard admin account"
+  },
+  "emptyUser": {
+    "username": "",
+    "password": "",
+    "description": "Empty credentials — known finding: app does not validate"
+  }
+}

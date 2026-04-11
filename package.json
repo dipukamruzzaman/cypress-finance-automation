@@ -1,15 +1,16 @@
 {
   "name": "cypressautomation",
   "version": "1.0.0",
-  "description": "Cypress automation framework for financial services demo app",
+  "description": "FinanceQA Pro — Cypress automation framework for financial services",
   "main": "index.js",
   "scripts": {
-    "test:ui": "npx cypress run --spec 'cypress/e2e/login.cy.js,cypress/e2e/dashboard.cy.js' --headed --browser chrome",
+    "test:ui": "npx cypress run --spec 'cypress/e2e/ui/**/*.cy.js' --headed --browser chrome",
     "test:api": "npx cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter mochawesome",
     "test:open": "npx cypress open",
-    "test:report": "npx cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter mochawesome"
+    "test:report": "npx cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter mochawesome",
+    "ci": "npx cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter mochawesome"
   },
-  "keywords": ["cypress", "automation", "qa", "testing", "financial-services"],
+  "keywords": ["cypress", "automation", "qa", "testing", "financial-services", "cicd"],
   "author": "Md Kamruzzaman",
   "license": "ISC",
   "devDependencies": {
