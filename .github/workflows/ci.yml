@@ -1,6 +1,5 @@
 # .github/workflows/ci.yml
-# FinanceQA Pro — Automated CI Pipeline
-# Triggers: every push and pull request to main branch
+# FinanceQA Pro — CI Pipeline with Parallel Execution
 
 name: FinanceQA Pro - CI Pipeline
 
@@ -9,14 +8,51 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  workflow_dispatch:  # allows manual trigger from GitHub UI
+  workflow_dispatch:
 
 jobs:
 
-  # ── JOB 1: API Tests (fast, runs first) ───────────────────────
-  api-tests:
-    name: API Test Suite
+  # ── JOB 1: Smoke Tests (runs first, fast gate) ────────────────
+  smoke-tests:
+    name: Smoke Tests
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Smoke Tests
+        run: npm run test:smoke
+
+      - name: Upload smoke test report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-test-report
+          path: cypress/reports/
+          retention-days: 30
+
+  # ── JOB 2: Parallel Regression (runs after smoke passes) ──────
+  regression-parallel:
+    name: Regression - ${{ matrix.spec }}
+    runs-on: ubuntu-latest
+    needs: smoke-tests
+
+    strategy:
+      fail-fast: false
+      matrix:
+        spec:
+          - cypress/e2e/api/api-users.cy.js
+          - cypress/e2e/api/api-transactions.cy.js
+          - cypress/e2e/api/api-validation.cy.js
 
     steps:
       - name: Checkout code
@@ -31,39 +67,62 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run API tests
-        run: npx cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter mochawesome
-        continue-on-error: true
+      - name: Run spec - ${{ matrix.spec }}
+        run: npx cypress run --spec '${{ matrix.spec }}' --reporter mochawesome
 
-      - name: Upload API test report
+      - name: Upload test report
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: api-test-reports
+          name: report-${{ strategy.job-index }}
           path: cypress/reports/
           retention-days: 30
 
-      - name: Upload screenshots on failure
-        uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: api-screenshots
-          path: cypress/screenshots/
-          retention-days: 7
-
-  # ── JOB 2: Test Summary ────────────────────────────────────────
-  test-summary:
-    name: Test Summary
+  # ── JOB 3: Sanity Check (runs after regression) ───────────────
+  sanity-tests:
+    name: Sanity Tests
     runs-on: ubuntu-latest
-    needs: api-tests
+    needs: regression-parallel
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Sanity Tests
+        run: npm run test:sanity
+
+      - name: Upload sanity report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sanity-test-report
+          path: cypress/reports/
+          retention-days: 30
+
+  # ── JOB 4: Pipeline Summary ───────────────────────────────────
+  pipeline-summary:
+    name: Pipeline Summary
+    runs-on: ubuntu-latest
+    needs: [smoke-tests, regression-parallel, sanity-tests]
     if: always()
 
     steps:
-      - name: Pipeline Complete
+      - name: Print Summary
         run: |
           echo "========================================"
-          echo "  FinanceQA Pro - CI Pipeline Complete"
+          echo "  FinanceQA Pro - Pipeline Complete"
           echo "========================================"
-          echo "  API Tests:     ${{ needs.api-tests.result }}"
-          echo "  Timestamp:     $(date)"
+          echo "  Smoke Tests:      ${{ needs.smoke-tests.result }}"
+          echo "  Regression:       ${{ needs.regression-parallel.result }}"
+          echo "  Sanity Tests:     ${{ needs.sanity-tests.result }}"
+          echo "  Timestamp:        $(date)"
           echo "========================================"
