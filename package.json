@@ -6,6 +6,9 @@
   "scripts": {
     "test:ui": "npx cypress run --spec 'cypress/e2e/ui/**/*.cy.js' --headed --browser chrome",
     "test:api": "npx cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter mochawesome",
+    "test:smoke": "npx cypress run --spec 'cypress/e2e/tagged/smoke.cy.js' --reporter mochawesome",
+    "test:sanity": "npx cypress run --spec 'cypress/e2e/tagged/sanity.cy.js' --reporter mochawesome",
+    "test:regression": "npx cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter mochawesome",
     "test:open": "npx cypress open",
     "test:report": "npx cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter mochawesome",
     "ci": "npx cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter mochawesome"
